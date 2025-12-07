@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Digestive System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(90deg, #4f46e5, #06b6d4);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        #homePage {
+            text-align: center;
+        }
+
+        .diagram-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            position: relative;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .diagram-wrapper img {
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            display: block;
+            user-select: none;
+        }
+
+        .diagram-wrapper area {
+            cursor: pointer;
+        }
+
+        #detailPage {
+            display: none;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .detail-header h2 {
+            font-size: 2rem;
+            color: #333;
+        }
+
+        .back-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .detail-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+        }
+
+        .detail-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .detail-section p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .detail-section ul {
+            margin-left: 20px;
+            color: #555;
+            line-height: 1.8;
+        }
+
+        .detail-section li {
+            margin-bottom: 8px;
+        }
+
+        .references-section {
+            margin-top: 40px;
+            border-top: 2px solid #667eea;
+            padding-top: 20px;
+        }
+
+        .references-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: background 0.3s;
+            user-select: none;
+        }
+
+        .references-header:hover {
+            background: #764ba2;
+        }
+
+        .references-toggle {
+            font-size: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .references-toggle.open {
+            transform: rotate(180deg);
+        }
+
+        .references-content {
+            display: none;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #667eea;
+            border-top: none;
+            margin-top: -8px;
+        }
+
+        .references-content.open {
+            display: block;
+        }
+
+        .references-list {
+            color: #555;
+            line-height: 1.8;
+            text-align: left;
+        }
+
+        .references-list ul {
+            margin-left: 20px;
+            list-style-type: disc;
+        }
+
+        .references-list li {
+            margin-bottom: 10px;
+        }
+
+        .organ-links {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+        }
+
+        .organ-links h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .organ-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .organ-link {
+            background: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid #667eea;
+            color: #667eea;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: block;
+        }
+
+        .organ-link:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .organ-links-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 Interactive Digestive System</h1>
+            <p>Click on any organ in the image or use the links below to learn more</p>
+        </header>
+
+        <div class="content">
+            <!-- HOME PAGE -->
+            <div id="homePage">
+                <h2 style="color: #333; margin-bottom: 20px;">Digestive System Diagram</h2>
+                <p style="color: #666; margin-bottom: 30px; font-size: 1.1rem;">Click on any organ to explore its functions, enzymes, and adaptations</p>
+
+                <div class="diagram-wrapper">
+                    <img src="image.png" usemap="#image-map" alt="Digestive System" style="width: 100%;">
+                    
+                    <map name="image-map">
+                        <!-- MOUTH -->
+                        <area target="_self" alt="Mouth" title="Mouth" coords="246,229,38,324" shape="rect" onclick="handleOrganClick('mouth'); return false;">
+                        
+                        <!-- ESOPHAGUS -->
+                        <area target="_self" alt="Esophagus" title="Esophagus" coords="1077,426,880,538" shape="rect" onclick="handleOrganClick('esophagus'); return false;">
+                        
+                        <!-- LIVER -->
+                        <area target="_self" alt="Liver" title="Liver" coords="227,581,26,654" shape="rect" onclick="handleOrganClick('liver'); return false;">
+                        
+                        <!-- STOMACH -->
+                        <area target="_self" alt="Stomach" title="Stomach" coords="877,666,1074,598" shape="rect" onclick="handleOrganClick('stomach'); return false;">
+                        
+                        <!-- GALLBLADDER -->
+                        <area target="_self" alt="Gall bladder" title="Gall bladder" coords="26,722,227,656" shape="rect" onclick="handleOrganClick('gallbladder'); return false;">
+                        
+                        <!-- PANCREAS -->
+                        <area target="_self" alt="Pancreas" title="Pancreas" coords="877,730,1073,668" shape="rect" onclick="handleOrganClick('pancreas'); return false;">
+                        
+                        <!-- LARGE INTESTINE -->
+                        <area target="_self" alt="Large Intestine" title="Large Intestine" coords="132,883,387,782" shape="rect" onclick="handleOrganClick('large-intestine'); return false;">
+                        
+                        <!-- SMALL INTESTINE -->
+                        <area target="_self" alt="Small Intestine" title="Small Intestine" coords="842,840,1076,922" shape="rect" onclick="handleOrganClick('small-intestine'); return false;">
+                        
+                        <!-- APPENDIX -->
+                        <area target="_self" alt="Appendix" title="Appendix" coords="28,940,255,1030" shape="rect" onclick="handleOrganClick('appendix'); return false;">
+                        
+                        <!-- RECTUM -->
+                        <area target="_self" alt="Rectum" title="Rectum" coords="860,945,1065,1013" shape="rect" onclick="handleOrganClick('rectum'); return false;">
+                        
+                        <!-- ANUS -->
+                        <area target="_self" alt="Anus" title="Anus" coords="860,1015,1065,1079" shape="rect" onclick="handleOrganClick('anus'); return false;">
+                        
+                        <!-- SALIVARY GLANDS -->
+                        <area target="_self" alt="Salivary Glands" title="Salivary Glands" coords="482,274,563,315" shape="rect" onclick="handleOrganClick('salivary'); return false;">
+                    </map>
+                </div>
+
+                <!-- ORGAN LINKS -->
+                <div class="organ-links">
+                    <h3>📍 Quick Links to Organs</h3>
+                    <div class="organ-links-grid">
+                        <a class="organ-link" onclick="handleOrganClick('mouth'); return false;">Mouth</a>
+                        <a class="organ-link" onclick="handleOrganClick('salivary'); return false;">Salivary Glands</a>
+                        <a class="organ-link" onclick="handleOrganClick('esophagus'); return false;">Esophagus</a>
+                        <a class="organ-link" onclick="handleOrganClick('stomach'); return false;">Stomach</a>
+                        <a class="organ-link" onclick="handleOrganClick('liver'); return false;">Liver</a>
+                        <a class="organ-link" onclick="handleOrganClick('gallbladder'); return false;">Gallbladder</a>
+                        <a class="organ-link" onclick="handleOrganClick('pancreas'); return false;">Pancreas</a>
+                        <a class="organ-link" onclick="handleOrganClick('small-intestine'); return false;">Small Intestine</a>
+                        <a class="organ-link" onclick="handleOrganClick('large-intestine'); return false;">Large Intestine</a>
+                        <a class="organ-link" onclick="handleOrganClick('appendix'); return false;">Appendix</a>
+                        <a class="organ-link" onclick="handleOrganClick('rectum'); return false;">Rectum</a>
+                        <a class="organ-link" onclick="handleOrganClick('anus'); return false;">Anus</a>
+                    </div>
+                </div>
+
+                <!-- REFERENCES DROPDOWN -->
+                <div class="references-section">
+                    <div class="references-header" id="refHeader">
+                        <span>📚 References</span>
+                        <span class="references-toggle" id="referencesToggle">▼</span>
+                    </div>
+                    <div class="references-content" id="referencesContent">
+                        <div class="references-list" id="referencesList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DETAIL PAGE -->
+            <div id="detailPage">
+                <div class="detail-header">
+                    <h2 id="organName"></h2>
+                    <button class="back-btn" onclick="goHome()">← Back to Diagram</button>
+                </div>
+
+                <div class="detail-content">
+                    <div class="detail-section">
+                        <h3>Function</h3>
+                        <p id="organFunction"></p>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Enzymes & Chemicals</h3>
+                        <ul id="organEnzymes"></ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Adaptations</h3>
+                        <ul id="organAdaptations"></ul>
+                    </div>
+
+                    <div class="detail-section">
+                        <h3>Extra Facts</h3>
+                        <p id="organExtra"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ORGAN DATA - All organs defined here
+        const organData = {
+            'mouth': {
+                name: 'Mouth',
+                function: 'The mouths main function is breaking down the food. It uses our teeth and saliva to break the food into tiny peices that are small enough to swallow otherwise known as a bolus, starting the rest of the digestive system.',
+                enzymes: ['Lipase- breaks down lipids', 'Amylase- breaks down carbohydrates'],
+                adaptations: ['Teeth have different shapes to make the process of digestion easier.'],
+                extra: 'The mouth contains 32 teeth. There are more than 10,000 taste buds in your mouth.'
+            },
+            'salivary': {
+                name: 'Salivary Glands',
+                function: 'These glands release saliva to moisten the dry food and make it easier to break down.',
+                enzymes: ['Amylase- breaks down carbohydrates'],
+                adaptations: ['Immediately expels slippery mucus which gets put into food and helps form into a bolus.'],
+                extra: 'Salivary glands produce about 1-1.5 liters of saliva per day.'
+            },
+            'esophagus': {
+                name: 'Esophagus',
+                function: 'This organ is mainly used to transfer the bolus from the pharynx to the stomach. This is accomplished when the muscles in the esophagus contract and push the bolus down the tube and into the stomach.',
+                enzymes: ['There are no enzymes in the esophagus'],
+                adaptations: ['Our esophagus is lined with mucus to help food slide down easier. It also is full of muscles that move like a wave, pushing the food down the tube.'],
+                extra: 'Works upside down in space'
+            },
+            'stomach': {
+                name: 'Stomach',
+                function: 'The stomach receives food from the esophagus and retains it to mix with gastric juice and acids. It is the start of the absorption of carbohydrates and proteins as well as the changing of the food into chyme.',
+                enzymes: ['Pepsin- breaks down protein from the food into tiny pieces', 'Hydrochloric Acid- acids in the stomach that break down all food.', 'Gastric Mucus: Lubricates food and protects the stomach lining from its own acid, preventing it from melting us from the inside out.','Lipase: breaks down fats into fatty acid and glycerol molecules.'],
+                adaptations: ['Not only does our stomach have muscular walls that help churn and mix the food, it is also lined with mucus to protect it from the stomach acid.'],
+                extra: 'The stomach stores food for 1-2 hours before moving it into the small intestine.'
+            },
+            'liver': {
+                name: 'Liver',
+                function: 'The liver is part of the metabolism of protein, carbohydrates, and fat. It also creates bile and controls the transport and storage of carbohydrates.',
+                enzymes: ['Hydrolases', 'isomerases', 'ligase', 'lyases', 'oxidoreductases', 'transferases'],
+                adaptations: ['Has many blood vessels that allow for the processing of nutrients and toxins to be faster as well as creates bile continuously.'],
+                extra: 'Can fully regenerate after losing 75%'
+            },
+            'gallbladder': {
+                name: 'Gallbladder',
+                function: 'The gallbladder is a sack that stores the bile. When the feces enters the duodenum, the gallbladder releases bile to quicken the digestion process.',
+                enzymes: ['no enzymes'],
+                adaptations: ['The small muscular sack squeezes bile out when needed.'],
+                extra: 'Not essential; millions live without it'
+            },
+            'pancreas': {
+                name: 'Pancreas',
+                function: 'The pancreas produces digestive enzymes that break down carbohydrates, proteins, and fats. It also regulates blood sugar levels.',
+                enzymes: ['Chymotrypsinogen', 'Trypsinogen', 'Elastase', 'Carboxypeptidase', 'Pancreatic lipase', 'Nucleases', 'Amylase'],
+                adaptations: ['Produces many different enzymes that make it easier to digest the foods and releases enzymes into the small intestine.'],
+                extra: 'Makes enzymes that can digest itself'
+            },
+            'small-intestine': {
+                name: 'Small Intestine',
+                function: 'This is where most digestion and absorption happens. The small intestine receives juices from different organs that help to disintegrate food and bring them in contact with absorbing surface.',
+                enzymes: ['Erepsin', 'Maltase', 'Sucrase', 'Lactase- breaks down lactose'],
+                adaptations: ['Has villi that makes the absorption way faster and thin walls to allow the nutrients to reach the blood faster.'],
+                extra: '22-25 feet long if stretched'
+            },
+            'large-intestine': {
+                name: 'Large Intestine',
+                function: 'Stores and transports fecal matter until it can be expelled. It also absorbs water and electrolytes and completes the digestion process.',
+                enzymes: ['No enzymes produced'],
+                adaptations: ['Contains helpful bacteria that makes necessary vitamins.'],
+                extra: 'Hosts around 2-4 pounds of bacteria'
+            },
+            'rectum': {
+                name: 'Rectum',
+                function: 'This is where the feces accumulates before it gets released.',
+                enzymes: ['no enzymes'],
+                adaptations: ['The rectum has a strong, muscular wall that helps push the stool out.'],
+                extra: 'Can distinguish between gas, solid, or liquid'
+            },
+            'anus': {
+                name: 'Anus',
+                function: 'The Anus is a ring of two muscles which allow you to either allow or prevent the stool from exiting.',
+                enzymes: ['no enzymes included'],
+                adaptations: ['Has two sphincter muscles that make you in control of when the stool leaves your body.'],
+                extra: 'Has an extremely high nerve density'
+            },
+            'appendix': {
+                name: 'Appendix',
+                function: 'The appendix is a small tube connected to the large intestine. It contains lymphoid tissue that may play a role in immune function.',
+                enzymes: ['no enzymes'],
+                adaptations: ['Contains lymphoid tissue that helps with immune response.'],
+                extra: 'Often removed if it becomes inflamed (appendicitis). Its exact function is still being studied.'
+            }
+        };
+
+        // References
+        const references = [
+            'Human digestive system | Description, Parts, & Functions | Britannica. (n.d.). Retrieved November 18, 2025, from https://www.britannica.com/science/human-digestive-system',
+            'Biology- What are the enzymes of the digestive system? - YouTube. (n.d.). Retrieved November 18, 2025, from https://www.youtube.com/watch?v=Ej-WkJEaXNU',
+            'How does the human digestive system work? - BBC Bitesize. (n.d.). Retrieved November 18, 2025, from https://www.bbc.co.uk/bitesize/articles/z74rqp3',
+            'Digesting Food (video) | Khan Academy. (n.d.). Retrieved November 18, 2025, from https://www.khanacademy.org/science/how-does-the-human-body-work/x0fe8768432761c62:digestion-and-absorption/x0fe8768432761c62:overview-of-the-digestive-system/v/digesting-food',
+            'National Institute of Diabetes and Digestive and Kidney Diseases .... (n.d.). Retrieved November 19, 2025, from https://www.niddk.nih.gov.',
+            'Anatomy and Histology of the Pancreas | Pancreapedia. (n.d.). Retrieved November 19, 2025, from https://pancreapedia.org/reviews/anatomy-and-histology-of-pancreas.', 
+            'Gallbladder: What Is It, Function, Location & Anatomy. (n.d.). Retrieved November 19, 2025, from https://my.clevelandclinic.org/health/body/21690-gallbladder.'
+        ];
+
+        // Main function to handle organ clicks
+        function handleOrganClick(organId) {
+            console.log('Clicked organ:', organId);
+            
+            if (!organData[organId]) {
+                console.error('Organ not found:', organId);
+                alert('Error: Organ data not found for ' + organId);
+                return false;
+            }
+            
+            showDetail(organId);
+            return false;
+        }
+
+        function showDetail(organId) {
+            const organ = organData[organId];
+            
+            if (!organ) {
+                console.error('Organ data missing for:', organId);
+                return false;
+            }
+
+            document.getElementById('organName').textContent = organ.name;
+            document.getElementById('organFunction').textContent = organ.function;
+            document.getElementById('organExtra').textContent = organ.extra;
+
+            const enzymesList = document.getElementById('organEnzymes');
+            enzymesList.innerHTML = '';
+            organ.enzymes.forEach(enzyme => {
+                const li = document.createElement('li');
+                li.textContent = enzyme;
+                enzymesList.appendChild(li);
+            });
+
+            const adaptationsList = document.getElementById('organAdaptations');
+            adaptationsList.innerHTML = '';
+            organ.adaptations.forEach(adaptation => {
+                const li = document.createElement('li');
+                li.textContent = adaptation;
+                adaptationsList.appendChild(li);
+            });
+
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('detailPage').style.display = 'block';
+            window.scrollTo(0, 0);
+            
+            return false;
+        }
+
+        function goHome() {
+            document.getElementById('homePage').style.display = 'block';
+            document.getElementById('detailPage').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        function toggleReferences() {
+            const content = document.getElementById('referencesContent');
+            const toggle = document.getElementById('referencesToggle');
+            content.classList.toggle('open');
+            toggle.classList.toggle('open');
+        }
+
+        function loadReferences() {
+            const referencesList = document.getElementById('referencesList');
+
+            if (references.length > 0) {
+                const ul = document.createElement('ul');
+                references.forEach(ref => {
+                    const li = document.createElement('li');
+                    li.textContent = ref;
+                    ul.appendChild(li);
+                });
+                referencesList.appendChild(ul);
+            } else {
+                referencesList.innerHTML = '<p style="color: #999;">No references added yet. Edit the code to add your sources!</p>';
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadReferences();
+            document.getElementById('refHeader').addEventListener('click', toggleReferences);
+            console.log('Page loaded. Available organs:', Object.keys(organData));
+        });
+    </script>
+</body>
+</html>
